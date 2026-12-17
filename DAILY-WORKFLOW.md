@@ -18,9 +18,12 @@
 
 ```bash
 # 1. 在 feat/xxx 分支上开发，代码落在业务自由区（记住三区：🟢自由 / 🟡登记 / 🔴禁改）
+#    前端（react）代码放 frontend/admin/react/src/pages/app/<模块>/、src/api/hooks/<模块>.ts、
+#    src/router/modules/<模块>.tsx、src/locales/<lang>/_modules/<模块>.json
 
-# 2. 提交前自检（后端测试 + 生成一致性）
+# 2. 提交前自检（后端测试 + react 门禁 + 生成一致性）
 make -C backend test
+cd frontend/admin/react && npm run typecheck && cd -
 ./scripts/check-generated.sh
 
 # 3. 提交并推送
@@ -66,6 +69,7 @@ make -C backend ts
 | 同步上游 | `./scripts/sync-upstream.sh [tag]` |
 | 提交前校验生成一致性 | `./scripts/check-generated.sh` |
 | 后端测试 | `make -C backend test` |
+| 前端(react)类型检查 | `cd frontend/admin/react && npm run typecheck` |
 | 重新生成全部代码 | `make -C backend gen && make -C backend ts` |
 | 看我相对上游改了哪些文件 | `git diff --name-status sync/main..main` |
 | 登记一处受控修改 | 编辑 `UPSTREAM-PATCHES.md` |
