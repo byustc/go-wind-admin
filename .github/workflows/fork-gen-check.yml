@@ -1,0 +1,39 @@
+name: fork guard
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  guard-generated-files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect edits to generated (do-not-edit) files
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="${{ github.event.pull_request.base.sha }}"
+          head="${{ github.sha }}"
+          if [ -z "$base" ]; then
+            echo "No PR base (manual run) — skipping diff guard."
+            exit 0
+          fi
+          changed="$(git diff --name-only "$base"..."$head")"
+          blocked='(^backend/api/gen/|^backend/.*/gen/|src/api/generated/)'
+          hits="$(printf '%s\n' "$changed" | grep -E "$blocked" || true)"
+          if [ -n "$hits" ]; then
+            echo "::error::检测到对生成产物的直接修改，请改源文件后重新生成，不要手改："
+            printf '%s\n' "$hits"
+            exit 1
+          fi
+          echo "Guard passed: no generated files were edited directly."
+
+      - name: Remind on UPSTREAM-PATCHES.md
+        shell: bash
+        run: |
+          echo "::notice::若本次改动涉及受控修改区（wiring_ent.go / configs / 已有 proto / Ent schema），请确认已登记到 UPSTREAM-PATCHES.md。"
