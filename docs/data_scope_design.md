@@ -80,7 +80,11 @@
 2. 实体 `Policy()` 改返 `TenantAndDataScopePolicy{}`
    （参照 `schema/position.go`）；
 3. `gow ent` 重新生成，补守卫单测（参照 `data_scope_guard_test.go` 的 (单元×创建人) 矩阵范式）；
-4. 变更侧（Update/Delete）行级过滤为 R2 范围，V1 全部不挂。
+4. 变更侧（Update/Delete）行级过滤为 R2 范围， V1 全部不挂。
+
+> 以上是机制骨架。**业务表要真正落地，按 [§9 业务表接入实战](#9-业务表接入实战可直接照抄) 逐条执行**——
+> 那节补齐了这里没写的三件事：判档（该不该接）、**写入侧 `org_unit_id` 谁填**（不填则数据对 UNIT 档用户"凭空消失"）、
+> 变更侧不设防的越权风险与自保写法。
 
 ## 5. 组织单元物化路径（path 列）约定
 
@@ -150,3 +154,94 @@ from sys_org_units p where c.parent_id = p.id and c.path <> p.path || c.id || '/
 - assignment 级覆盖语义（`user_role.proto` / `membership_role.proto` 的 `data_scope = 80`
   为遗留字段，无存储无链路，已注释标记，接入前需完整设计）；
 - 其余表接入（R2 逐表 opt-in，见第 4 节步骤）；authz 引擎联动；令牌内容对前端透出。
+
+---
+
+## 9. 业务表接入实战（可直接照抄）
+
+本节面向"我有一张业务表，想让不同部门/不同人看到的列表不一样"的需求。
+**适用范围**：本机制是 **ent 隐私层**实现，只对 ent 后端生效；
+`internal/data/gorm/` 下的同构 repo 不受其约束（走 gorm 后端时需自行实现等价过滤）。
+
+### 9.1 先判档：这张表该不该接
+
+| 情形 | 建议 | 理由 |
+|---|---|---|
+| 平台/系统级元数据（菜单、字典、参数、审计日志、任务定义…） | **不接** | 挂了之后运维与审计人员会看不到自己该看的数据 |
+| 租户内全员可见的公共数据（公告、字典项、模板…） | **不接** | 档位只会制造"为什么少了几条"的排查成本 |
+| 按部门归属的业务数据（工单、合同、客户、资产、库存…） | **接** | 数据范围正是为此设计 |
+| 只有"本人"概念、完全没有部门概念 | 可只靠 `SELF` 档，但**两列仍都要有** | 策略要求列齐备，见 9.2 |
+
+**只要挂了策略，表就进入 fail-closed 模式**：聚合异常或无有效档位时查询直接被拒（§3 阶段三）。
+没想清楚"谁该看到什么"之前，不要给平台元数据表挂策略。
+
+### 9.2 两列前置（硬性，缺列即运行时错误）
+
+| 列 | 来源 | 说明 |
+|---|---|---|
+| `created_by` | `mixin.OperatorID64{}` **已自带**（`ent/schema/position.go:111`），不用自己加 | 承载 `SELF` 档谓词 |
+| `org_unit_id` | **必须在 `Fields()` 显式加**（`ent/schema/position.go:43-45`） | 承载 `UNIT_*` / `SELECTED_UNITS` 档谓词；建议同时加索引（`position.go:137-141`） |
+
+```go
+field.Int64("org_unit_id").
+    Comment("所属组织单元ID").
+    Nillable(),
+```
+
+缺任一列，谓词注入时会**运行时错误**而非编译错误——单测必须覆盖到（9.5）。
+
+### 9.3 五步接入
+
+1. **schema 加列**：按 9.2 加 `org_unit_id` + 索引，确认 `Mixin()` 里已有 `mixin.OperatorID64{}`。
+2. **改策略**：实体 `Policy()` 从 `&TenantMutationGuardPolicy{}` 改为 `&TenantAndDataScopePolicy{}`
+   （`ent/schema/position.go:187-189`）。**`gow generate` 生成的 schema 默认只挂租户防护，必须手改这一步。**
+3. **重新生成**：`gow ent admin`（或 `gow ent`）。生成产物同样要提交。
+4. **写入侧接线**：repo 的 `Create` / `Update` 显式写 `org_unit_id` 与 `created_by`
+   （`internal/data/position_repo.go:244`、`:301`、`:258`）——详见 9.4。
+5. **补守卫单测**：照抄 `internal/data/ent/data_scope_guard_test.go` 的矩阵范式（9.5）。
+
+### 9.4 写入侧：必须自己做的三件事
+
+V1 的数据范围**只过滤查询**（`DataScopeQueryPolicy.EvalMutation` 直接返回 nil，
+`schema/data_scope_guard.go:37-40`），写入路径完全不管。因此：
+
+1. **`org_unit_id` 不会被自动填充。** 试点表的写法是**由调用方提交、repo 原样写入**
+   （`position_repo.go:244` 的 `SetOrgUnitID(req.Data.GetOrgUnitId())`），后端不校验它是否在当前用户的可见范围内。
+   - 后果：漏填 → 该行对所有 `UNIT_*` / `SELECTED_UNITS` 档用户**不可见**（数据"凭空消失"）；
+     填错 → 落到别的部门去。
+   - 想要"默认当前用户所在部门"：在 **service 层**从 `sys_user_org_units` 解析主单元后再写入，
+     不要指望数据层兜底。
+2. **`created_by` 必须有值**，否则 `SELF` 档用户连自己刚建的行都看不到。
+3. **Update / Delete 不受数据范围约束**——变更侧只挂了租户防护（`TenantAndDataScopePolicy.EvalMutation`，
+   `data_scope_guard.go:57-59`）。**知道行 ID 的人可以修改/删除别的部门、别的同事的数据。**
+   业务上要防越权，必须在 service 层自行校验；跨租户校验可直接照抄
+   `internal/data/role_org_unit_repo.go:38-60` 的 `validateOrgUnitsInTenant` 写法
+   （显式 tenant 谓词 + count 比对，平台上下文下同样生效）。
+
+### 9.5 验收清单
+
+- [ ] `created_by`（mixin）与 `org_unit_id`（Fields）两列齐备，索引已加
+- [ ] `Policy()` 返回 `&TenantAndDataScopePolicy{}`，且已 `gow ent` 重新生成
+- [ ] 守卫单测覆盖矩阵：ALL / UNIT / SELF / UNIT∪SELF 并集 / 显式 None 拒绝 / 无 scope 拒绝 /
+      平台上下文（tid=0）放行 / 跨租户不可见（范式见 `data_scope_guard_test.go:118-175`）
+- [ ] **列表与计数都按档位过滤**：`Count` 与 `List` 都走 ent Query，隐私层自动生效，
+      但要确认自定义的聚合/统计 SQL 没有绕开 ent client
+- [ ] 写入侧 `org_unit_id` / `created_by` 实测有值（用两个不同档位的账号各建一行对比）
+- [ ] 档位变更的生效时延已确认（最迟下次刷新令牌，§7.2；需立即生效则强制下线）
+- [ ] 若同时新增了端点：已部署实例在管理页触发「接口同步」，否则租户闸门 fail-closed 403
+
+> 单测注意：`data_scope_guard_test.go` 是**环境门控的集成测试**——连不上 PG 时 `t.Skipf`
+> （`:56-62`），可用 `GUARD_TEST_PG_DSN` 覆盖 DSN。别把"跳过"当成"通过"。
+
+### 9.6 常见坑速查
+
+| 症状 | 原因 |
+|---|---|
+| 查询直接报错、列表打不开 | 两列缺一（9.2），或档位聚合退化成 `UNSPECIFIED`（§3 阶段三，fail-closed） |
+| 配了档位但列表没变化 | 表没挂 `TenantAndDataScopePolicy`（生成器默认只挂租户防护，9.3 第 2 步） |
+| 数据"凭空消失"、只有本人看得到 | 写入时没填 `org_unit_id`（9.4 第 1 条） |
+| 改了别人的数据没被拦 | 变更侧 V1 不设防（9.4 第 3 条） |
+| "本部门及以下"看到全公司 | `sys_org_units.path` 存量行是 `"/"`，前缀展开误匹配全表（§5 修复 SQL） |
+| 大组织用户全部查不到 | 单元目标集超过 256（`maxDataScopeUnitIds`）整体退化拒绝（§3、§7.3） |
+| 单测一直是绿的但没验证 | PG 不可用时用例被 skip（9.5） |
+

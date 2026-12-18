@@ -30,6 +30,7 @@ bin/
 
 # Develop tools
 .vscode/
+.wor
 .idea/
 *.swp
 
@@ -37,6 +38,8 @@ bin/
 # （**/ 前缀使规则覆盖任意层级子目录，如 frontend/admin/.zcode/）
 **/.zcode/*
 !**/.zcode/skills/
+.zcode-tmp/*
+.workbuddy/*
 
 # 浏览器 e2e 测试产物（截图、playwright 缓存）
 chk-*.png
