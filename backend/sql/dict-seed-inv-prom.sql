@@ -1,7 +1,7 @@
 -- 数据字典种子：inv-prom 业务字典（导入本项目 sys_dict_types / sys_dict_entries / sys_dict_entry_i18n）
 --
 -- 来源：inv-prom/ginfast/resource/database/inv-prom-dict-data.sql（sys_dict / sys_dict_item）
--- 导出时间：2026-12-18T15:47:57.512Z（由 .zcode-tmp/dict-seed-export.mjs 从库中导出）
+-- 导出时间：2026-12-18T15:52:45.195Z（由 .zcode-tmp/dict-seed-export.mjs 从库中导出）
 --
 -- 字段映射：
 --   sys_dict.code            -> sys_dict_types.type_code
@@ -16,6 +16,8 @@
 -- 相对源数据的清理：
 --   1) 删除与 rent_type 同名的重复类型 rent_type_1（id 10087）及其 3 个字典项
 --   2) guarantee_method（id 10034）按显示名去重，保留首次出现：抵押=0 质押=2 信用=4 保证=6 担保=8 其他=9
+--   3) investment_area（id 10043）、project_label（id 10061）同样按显示名去重：其他地区=9、其他=11
+--   4) 16 条 entry_label 去掉源数据残留的「编号 + 制表符」前缀（plot_usage / rent_type / industry_support_type）
 --
 -- 执行说明：
 --   * 前置：表结构已由 ent migrate 建好（sys_dict_types / sys_dict_entries / sys_dict_entry_i18n）
@@ -129,7 +131,7 @@ INSERT INTO `sys_dict_types` (`id`, `created_at`, `updated_at`, `created_by`, `u
 ON DUPLICATE KEY UPDATE `type_name` = VALUES(`type_name`), `is_enabled` = VALUES(`is_enabled`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `updated_at` = NOW();
 
 -- ------------------------------
--- 字典项（641 条）
+-- 字典项（639 条）
 -- ------------------------------
 INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `sort_order`, `is_enabled`, `tenant_id`, `entry_value`, `numeric_value`, `type_id`) VALUES
   (10001, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10001),
@@ -376,7 +378,6 @@ INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, 
   (10236, NOW(), NOW(), 1, NULL, 8, 1, 0, '7', 7, 10043),
   (10237, NOW(), NOW(), 1, NULL, 9, 1, 0, '8', 8, 10043),
   (10238, NOW(), NOW(), 1, NULL, 10, 1, 0, '9', 9, 10043),
-  (10239, NOW(), NOW(), 1, NULL, 11, 1, 0, '10', 10, 10043),
   (10240, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10044),
   (10241, NOW(), NOW(), 1, NULL, 2, 1, 0, '1', 1, 10044),
   (10242, NOW(), NOW(), 1, NULL, 3, 1, 0, '2', 2, 10044),
@@ -393,11 +394,11 @@ INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, 
   (10253, NOW(), NOW(), 1, NULL, 3, 1, 0, '2', 2, 10047),
   (10254, NOW(), NOW(), 1, NULL, 4, 1, 0, '3', 3, 10047),
   (10255, NOW(), NOW(), 1, NULL, 5, 1, 0, '4', 4, 10047),
-  (10256, NOW(), NOW(), 1, NULL, 6, 1, 0, '5', 5, 10047)
+  (10256, NOW(), NOW(), 1, NULL, 6, 1, 0, '5', 5, 10047),
+  (10257, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10048)
 ON DUPLICATE KEY UPDATE `entry_value` = VALUES(`entry_value`), `numeric_value` = VALUES(`numeric_value`), `is_enabled` = VALUES(`is_enabled`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `type_id` = VALUES(`type_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `sort_order`, `is_enabled`, `tenant_id`, `entry_value`, `numeric_value`, `type_id`) VALUES
-  (10257, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10048),
   (10258, NOW(), NOW(), 1, NULL, 2, 1, 0, '1', 1, 10048),
   (10259, NOW(), NOW(), 1, NULL, 3, 1, 0, '2', 2, 10048),
   (10260, NOW(), NOW(), 1, NULL, 4, 1, 0, '3', 3, 10048),
@@ -446,11 +447,11 @@ INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, 
   (10303, NOW(), NOW(), 1, NULL, 15, 1, 0, '14', 14, 10052),
   (10304, NOW(), NOW(), 1, NULL, 16, 1, 0, '15', 15, 10052),
   (10305, NOW(), NOW(), 1, NULL, 17, 1, 0, '16', 16, 10052),
-  (10306, NOW(), NOW(), 1, NULL, 18, 1, 0, '17', 17, 10052)
+  (10306, NOW(), NOW(), 1, NULL, 18, 1, 0, '17', 17, 10052),
+  (10307, NOW(), NOW(), 1, NULL, 19, 1, 0, '18', 18, 10052)
 ON DUPLICATE KEY UPDATE `entry_value` = VALUES(`entry_value`), `numeric_value` = VALUES(`numeric_value`), `is_enabled` = VALUES(`is_enabled`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `type_id` = VALUES(`type_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `sort_order`, `is_enabled`, `tenant_id`, `entry_value`, `numeric_value`, `type_id`) VALUES
-  (10307, NOW(), NOW(), 1, NULL, 19, 1, 0, '18', 18, 10052),
   (10308, NOW(), NOW(), 1, NULL, 20, 1, 0, '19', 19, 10052),
   (10309, NOW(), NOW(), 1, NULL, 21, 1, 0, '20', 20, 10052),
   (10310, NOW(), NOW(), 1, NULL, 22, 1, 0, '21', 21, 10052),
@@ -499,11 +500,11 @@ INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, 
   (10353, NOW(), NOW(), 1, NULL, 10, 1, 0, '9', 9, 10056),
   (10354, NOW(), NOW(), 1, NULL, 11, 1, 0, '10', 10, 10056),
   (10355, NOW(), NOW(), 1, NULL, 12, 1, 0, '11', 11, 10056),
-  (10356, NOW(), NOW(), 1, NULL, 13, 1, 0, '12', 12, 10056)
+  (10356, NOW(), NOW(), 1, NULL, 13, 1, 0, '12', 12, 10056),
+  (10357, NOW(), NOW(), 1, NULL, 14, 1, 0, '13', 13, 10056)
 ON DUPLICATE KEY UPDATE `entry_value` = VALUES(`entry_value`), `numeric_value` = VALUES(`numeric_value`), `is_enabled` = VALUES(`is_enabled`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `type_id` = VALUES(`type_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `sort_order`, `is_enabled`, `tenant_id`, `entry_value`, `numeric_value`, `type_id`) VALUES
-  (10357, NOW(), NOW(), 1, NULL, 14, 1, 0, '13', 13, 10056),
   (10358, NOW(), NOW(), 1, NULL, 15, 1, 0, '14', 14, 10056),
   (10359, NOW(), NOW(), 1, NULL, 16, 1, 0, '15', 15, 10056),
   (10360, NOW(), NOW(), 1, NULL, 17, 1, 0, '16', 16, 10056),
@@ -552,11 +553,11 @@ INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, 
   (10403, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10060),
   (10404, NOW(), NOW(), 1, NULL, 2, 1, 0, '1', 1, 10060),
   (10405, NOW(), NOW(), 1, NULL, 3, 1, 0, '2', 2, 10060),
-  (10406, NOW(), NOW(), 1, NULL, 4, 1, 0, '3', 3, 10060)
+  (10406, NOW(), NOW(), 1, NULL, 4, 1, 0, '3', 3, 10060),
+  (10407, NOW(), NOW(), 1, NULL, 5, 1, 0, '4', 4, 10060)
 ON DUPLICATE KEY UPDATE `entry_value` = VALUES(`entry_value`), `numeric_value` = VALUES(`numeric_value`), `is_enabled` = VALUES(`is_enabled`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `type_id` = VALUES(`type_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `sort_order`, `is_enabled`, `tenant_id`, `entry_value`, `numeric_value`, `type_id`) VALUES
-  (10407, NOW(), NOW(), 1, NULL, 5, 1, 0, '4', 4, 10060),
   (10408, NOW(), NOW(), 1, NULL, 6, 1, 0, '5', 5, 10060),
   (10409, NOW(), NOW(), 1, NULL, 7, 1, 0, '6', 6, 10060),
   (10410, NOW(), NOW(), 1, NULL, 8, 1, 0, '7', 7, 10060),
@@ -586,7 +587,6 @@ INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, 
   (10434, NOW(), NOW(), 1, NULL, 10, 1, 0, '9', 9, 10061),
   (10435, NOW(), NOW(), 1, NULL, 11, 1, 0, '10', 10, 10061),
   (10436, NOW(), NOW(), 1, NULL, 12, 1, 0, '11', 11, 10061),
-  (10437, NOW(), NOW(), 1, NULL, 13, 1, 0, '12', 12, 10061),
   (10438, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10062),
   (10439, NOW(), NOW(), 1, NULL, 2, 1, 0, '1', 1, 10062),
   (10440, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10063),
@@ -605,12 +605,12 @@ INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, 
   (10453, NOW(), NOW(), 1, NULL, 6, 1, 0, '5', 5, 10065),
   (10454, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10066),
   (10455, NOW(), NOW(), 1, NULL, 2, 1, 0, '1', 1, 10066),
-  (10456, NOW(), NOW(), 1, NULL, 3, 1, 0, '2', 2, 10066)
+  (10456, NOW(), NOW(), 1, NULL, 3, 1, 0, '2', 2, 10066),
+  (10457, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10067),
+  (10458, NOW(), NOW(), 1, NULL, 2, 1, 0, '1', 1, 10067)
 ON DUPLICATE KEY UPDATE `entry_value` = VALUES(`entry_value`), `numeric_value` = VALUES(`numeric_value`), `is_enabled` = VALUES(`is_enabled`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `type_id` = VALUES(`type_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `sort_order`, `is_enabled`, `tenant_id`, `entry_value`, `numeric_value`, `type_id`) VALUES
-  (10457, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10067),
-  (10458, NOW(), NOW(), 1, NULL, 2, 1, 0, '1', 1, 10067),
   (10459, NOW(), NOW(), 1, NULL, 3, 1, 0, '2', 2, 10067),
   (10460, NOW(), NOW(), 1, NULL, 4, 1, 0, '3', 3, 10067),
   (10461, NOW(), NOW(), 1, NULL, 5, 1, 0, '4', 4, 10067),
@@ -658,12 +658,12 @@ INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, 
   (10503, NOW(), NOW(), 1, NULL, 18, 1, 0, '17', 17, 10069),
   (10504, NOW(), NOW(), 1, NULL, 19, 1, 0, '18', 18, 10069),
   (10505, NOW(), NOW(), 1, NULL, 20, 1, 0, '19', 19, 10069),
-  (10506, NOW(), NOW(), 1, NULL, 21, 1, 0, '20', 20, 10069)
+  (10506, NOW(), NOW(), 1, NULL, 21, 1, 0, '20', 20, 10069),
+  (10507, NOW(), NOW(), 1, NULL, 22, 1, 0, '21', 21, 10069),
+  (10508, NOW(), NOW(), 1, NULL, 23, 1, 0, '22', 22, 10069)
 ON DUPLICATE KEY UPDATE `entry_value` = VALUES(`entry_value`), `numeric_value` = VALUES(`numeric_value`), `is_enabled` = VALUES(`is_enabled`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `type_id` = VALUES(`type_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `sort_order`, `is_enabled`, `tenant_id`, `entry_value`, `numeric_value`, `type_id`) VALUES
-  (10507, NOW(), NOW(), 1, NULL, 22, 1, 0, '21', 21, 10069),
-  (10508, NOW(), NOW(), 1, NULL, 23, 1, 0, '22', 22, 10069),
   (10509, NOW(), NOW(), 1, NULL, 24, 1, 0, '23', 23, 10069),
   (10510, NOW(), NOW(), 1, NULL, 25, 1, 0, '24', 24, 10069),
   (10511, NOW(), NOW(), 1, NULL, 26, 1, 0, '25', 25, 10069),
@@ -711,12 +711,12 @@ INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, 
   (10553, NOW(), NOW(), 1, NULL, 10, 1, 0, '9', 9, 10077),
   (10554, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10078),
   (10555, NOW(), NOW(), 1, NULL, 2, 1, 0, '1', 1, 10078),
-  (10556, NOW(), NOW(), 1, NULL, 3, 1, 0, '2', 2, 10078)
+  (10556, NOW(), NOW(), 1, NULL, 3, 1, 0, '2', 2, 10078),
+  (10557, NOW(), NOW(), 1, NULL, 4, 1, 0, '3', 3, 10078),
+  (10563, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10080)
 ON DUPLICATE KEY UPDATE `entry_value` = VALUES(`entry_value`), `numeric_value` = VALUES(`numeric_value`), `is_enabled` = VALUES(`is_enabled`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `type_id` = VALUES(`type_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `sort_order`, `is_enabled`, `tenant_id`, `entry_value`, `numeric_value`, `type_id`) VALUES
-  (10557, NOW(), NOW(), 1, NULL, 4, 1, 0, '3', 3, 10078),
-  (10563, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10080),
   (10564, NOW(), NOW(), 1, NULL, 2, 1, 0, '1', 1, 10080),
   (10565, NOW(), NOW(), 1, NULL, 3, 1, 0, '2', 2, 10080),
   (10566, NOW(), NOW(), 1, NULL, 4, 1, 0, '3', 3, 10080),
@@ -764,12 +764,12 @@ INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, 
   (10608, NOW(), NOW(), 1, NULL, 2, 1, 0, '1', 1, 10085),
   (10609, NOW(), NOW(), 1, NULL, 3, 1, 0, '2', 2, 10085),
   (10610, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10086),
-  (10611, NOW(), NOW(), 1, NULL, 2, 1, 0, '1', 1, 10086)
+  (10611, NOW(), NOW(), 1, NULL, 2, 1, 0, '1', 1, 10086),
+  (10612, NOW(), NOW(), 1, NULL, 3, 1, 0, '2', 2, 10086),
+  (10616, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10088)
 ON DUPLICATE KEY UPDATE `entry_value` = VALUES(`entry_value`), `numeric_value` = VALUES(`numeric_value`), `is_enabled` = VALUES(`is_enabled`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `type_id` = VALUES(`type_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `sort_order`, `is_enabled`, `tenant_id`, `entry_value`, `numeric_value`, `type_id`) VALUES
-  (10612, NOW(), NOW(), 1, NULL, 3, 1, 0, '2', 2, 10086),
-  (10616, NOW(), NOW(), 1, NULL, 1, 1, 0, '0', 0, 10088),
   (10617, NOW(), NOW(), 1, NULL, 2, 1, 0, '1', 1, 10088),
   (10618, NOW(), NOW(), 1, NULL, 3, 1, 0, '2', 2, 10088),
   (10619, NOW(), NOW(), 1, NULL, 4, 1, 0, '3', 3, 10088),
@@ -812,7 +812,7 @@ INSERT INTO `sys_dict_entries` (`id`, `created_at`, `updated_at`, `created_by`, 
 ON DUPLICATE KEY UPDATE `entry_value` = VALUES(`entry_value`), `numeric_value` = VALUES(`numeric_value`), `is_enabled` = VALUES(`is_enabled`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `type_id` = VALUES(`type_id`), `updated_at` = NOW();
 
 -- ------------------------------
--- 字典项翻译（641 条，zh-CN）
+-- 字典项翻译（639 条，zh-CN）
 -- ------------------------------
 INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `description`, `sort_order`, `tenant_id`, `language_code`, `entry_label`, `entry_id`) VALUES
   (1, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '线索流转', 10001),
@@ -1059,7 +1059,6 @@ INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by
   (234, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '港澳台地区', 10236),
   (235, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '国外', 10237),
   (236, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '其他地区', 10238),
-  (237, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '其他地区', 10239),
   (238, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '新设', 10240),
   (239, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '增资', 10241),
   (240, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '并购', 10242),
@@ -1076,11 +1075,11 @@ INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by
   (251, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '投资机构', 10253),
   (252, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '新研机构', 10254),
   (253, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '金融机构', 10255),
-  (254, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '场景', 10256)
+  (254, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '场景', 10256),
+  (255, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '不提醒', 10257)
 ON DUPLICATE KEY UPDATE `description` = VALUES(`description`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `language_code` = VALUES(`language_code`), `entry_label` = VALUES(`entry_label`), `entry_id` = VALUES(`entry_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `description`, `sort_order`, `tenant_id`, `language_code`, `entry_label`, `entry_id`) VALUES
-  (255, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '不提醒', 10257),
   (256, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '任务结束时', 10258),
   (257, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '任务结束5分钟前', 10259),
   (258, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '任务结束10分钟前', 10260),
@@ -1129,11 +1128,11 @@ INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by
   (301, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '空天技术-空天信息与商业航天', 10303),
   (302, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '空天技术-低空经济', 10304),
   (303, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '聚变能源', 10305),
-  (304, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '生物制造', 10306)
+  (304, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '生物制造', 10306),
+  (305, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '绿色食品及现代种业（现代农业和农产品加工）', 10307)
 ON DUPLICATE KEY UPDATE `description` = VALUES(`description`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `language_code` = VALUES(`language_code`), `entry_label` = VALUES(`entry_label`), `entry_id` = VALUES(`entry_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `description`, `sort_order`, `tenant_id`, `language_code`, `entry_label`, `entry_id`) VALUES
-  (305, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '绿色食品及现代种业（现代农业和农产品加工）', 10307),
   (306, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '文旅商贸和生活性服务业', 10308),
   (307, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '生产性服务业', 10309),
   (308, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '现代法务服务业', 10310),
@@ -1182,11 +1181,11 @@ INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by
   (351, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '券商系', 10353),
   (352, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '市场化', 10354),
   (353, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', 'FA', 10355),
-  (354, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '咨询机构', 10356)
+  (354, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '咨询机构', 10356),
+  (355, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '协会', 10357)
 ON DUPLICATE KEY UPDATE `description` = VALUES(`description`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `language_code` = VALUES(`language_code`), `entry_label` = VALUES(`entry_label`), `entry_id` = VALUES(`entry_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `description`, `sort_order`, `tenant_id`, `language_code`, `entry_label`, `entry_id`) VALUES
-  (355, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '协会', 10357),
   (356, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '家办', 10358),
   (357, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '媒体', 10359),
   (358, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '商会', 10360),
@@ -1235,11 +1234,11 @@ INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by
   (401, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '企业产品', 10403),
   (402, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '疫情产品', 10404),
   (403, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '政策产品', 10405),
-  (404, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '非银类产品', 10406)
+  (404, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '非银类产品', 10406),
+  (405, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '股权融资产品', 10407)
 ON DUPLICATE KEY UPDATE `description` = VALUES(`description`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `language_code` = VALUES(`language_code`), `entry_label` = VALUES(`entry_label`), `entry_id` = VALUES(`entry_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `description`, `sort_order`, `tenant_id`, `language_code`, `entry_label`, `entry_id`) VALUES
-  (405, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '股权融资产品', 10407),
   (406, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '秒批秒贷', 10408),
   (407, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '热门产品', 10409),
   (408, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '首贷中心', 10410),
@@ -1269,7 +1268,6 @@ INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by
   (432, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '光学项目', 10434),
   (433, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '创业团队项目', 10435),
   (434, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '其他', 10436),
-  (435, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '其他', 10437),
   (436, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '上市公司', 10438),
   (437, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '非上市公司', 10439),
   (438, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '待征地', 10440),
@@ -1288,12 +1286,12 @@ INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by
   (451, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '文博集团', 10453),
   (452, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '控股', 10454),
   (453, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '参股', 10455),
-  (454, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '控股和参股', 10456)
+  (454, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '控股和参股', 10456),
+  (455, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '--', 10457),
+  (456, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '人民币', 10458)
 ON DUPLICATE KEY UPDATE `description` = VALUES(`description`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `language_code` = VALUES(`language_code`), `entry_label` = VALUES(`entry_label`), `entry_id` = VALUES(`entry_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `description`, `sort_order`, `tenant_id`, `language_code`, `entry_label`, `entry_id`) VALUES
-  (455, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '--', 10457),
-  (456, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '人民币', 10458),
   (457, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '美元', 10459),
   (458, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '港元', 10460),
   (459, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '欧元', 10461),
@@ -1341,12 +1339,12 @@ INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by
   (501, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', 'J轮', 10503),
   (502, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', 'K轮', 10504),
   (503, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '战略投资', 10505),
-  (504, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', 'Pre-IPO', 10506)
+  (504, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', 'Pre-IPO', 10506),
+  (505, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '已上市', 10507),
+  (506, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '并购', 10508)
 ON DUPLICATE KEY UPDATE `description` = VALUES(`description`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `language_code` = VALUES(`language_code`), `entry_label` = VALUES(`entry_label`), `entry_id` = VALUES(`entry_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `description`, `sort_order`, `tenant_id`, `language_code`, `entry_label`, `entry_id`) VALUES
-  (505, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '已上市', 10507),
-  (506, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '并购', 10508),
   (507, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '未融资', 10509),
   (508, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '未知轮次', 10510),
   (509, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '无需融资', 10511),
@@ -1394,12 +1392,12 @@ INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by
   (551, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '介于（前闭后开）', 10553),
   (552, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '非常重要', 10554),
   (553, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '较为重要', 10555),
-  (554, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '一般重要', 10556)
+  (554, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '一般重要', 10556),
+  (555, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '不重要', 10557),
+  (556, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '100万以下', 10563)
 ON DUPLICATE KEY UPDATE `description` = VALUES(`description`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `language_code` = VALUES(`language_code`), `entry_label` = VALUES(`entry_label`), `entry_id` = VALUES(`entry_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `description`, `sort_order`, `tenant_id`, `language_code`, `entry_label`, `entry_id`) VALUES
-  (555, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '不重要', 10557),
-  (556, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '100万以下', 10563),
   (557, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '100-200万', 10564),
   (558, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '200-500万', 10565),
   (559, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '500-1000万', 10566),
@@ -1447,12 +1445,12 @@ INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by
   (601, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '按单间算', 10608),
   (602, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '面议', 10609),
   (603, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '项目', 10610),
-  (604, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '线索', 10611)
+  (604, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '线索', 10611),
+  (605, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '合作伙伴', 10612),
+  (609, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '周一', 10616)
 ON DUPLICATE KEY UPDATE `description` = VALUES(`description`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `language_code` = VALUES(`language_code`), `entry_label` = VALUES(`entry_label`), `entry_id` = VALUES(`entry_id`), `updated_at` = NOW();
 
 INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `description`, `sort_order`, `tenant_id`, `language_code`, `entry_label`, `entry_id`) VALUES
-  (605, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '合作伙伴', 10612),
-  (609, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '周一', 10616),
   (610, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '周二', 10617),
   (611, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '周三', 10618),
   (612, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '周四', 10619),
