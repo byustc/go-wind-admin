@@ -27,7 +27,13 @@ const CaptchaField: React.FC<{
       placeholder={placeholder}
       autoComplete="off"
       value={value}
-      onChange={onChange}
+      // FORK-PATCH(UPSTREAM-PATCHES #4)：见仓库根 UPSTREAM-PATCHES.md；merge 上游后用
+      // `git grep -n FORK-PATCH` 定位本处，确认上游/机制层是否已做大小写归一。
+      // 后端验证码答案恒为大写，且校验是明文严格比较（大小写敏感）。
+      // 用户在中文输入法下常输入小写 → 永远 CAPTCHA_INVALID。这里在数据层
+      // 直接转大写（不只是 CSS text-transform，确保 Form 里存的值就是大写）。
+      onChange={(e) => onChange?.(e.target.value.toUpperCase())}
+      style={{ textTransform: 'uppercase' }}
     />
     {imageEl}
   </div>
@@ -152,7 +158,7 @@ const Login: React.FC = () => {
         // 渐进式验证码：未要求时不传（dist 的 setCaptchaHeaders 无空值守卫，
         // 恒传会把空值头发给后端——后端空 header 即验证失败）。
         captchaRequired
-          ? { id: captchaId, value: values.captcha ?? '' }
+          ? { id: captchaId, value: (values.captcha ?? '').toUpperCase() }
           : undefined,
       );
 
