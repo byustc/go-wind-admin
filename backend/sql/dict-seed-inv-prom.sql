@@ -1,7 +1,7 @@
 -- 数据字典种子：inv-prom 业务字典（导入本项目 sys_dict_types / sys_dict_entries / sys_dict_entry_i18n）
 --
 -- 来源：inv-prom/ginfast/resource/database/inv-prom-dict-data.sql（sys_dict / sys_dict_item）
--- 导出时间：2026-12-18T15:38:53.715Z（由 .zcode-tmp/dict-seed-export.mjs 从库中导出）
+-- 导出时间：2026-12-18T15:47:57.512Z（由 .zcode-tmp/dict-seed-export.mjs 从库中导出）
 --
 -- 字段映射：
 --   sys_dict.code            -> sys_dict_types.type_code
@@ -1223,15 +1223,15 @@ INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by
   (389, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '猎头公司', 10391),
   (390, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '上市公司', 10392),
   (391, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '其他', 10393),
-  (392, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '1	工业用地', 10394),
-  (393, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '2	科研用地', 10395),
-  (394, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '3	商业用地', 10396),
-  (395, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '4	商办用地', 10397),
-  (396, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '5	仓储用地', 10398),
-  (397, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '6	文旅用地', 10399),
-  (398, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '7	商住用地', 10400),
-  (399, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '8	居住用地', 10401),
-  (400, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '9	文化设施', 10402),
+  (392, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '工业用地', 10394),
+  (393, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '科研用地', 10395),
+  (394, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '商业用地', 10396),
+  (395, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '商办用地', 10397),
+  (396, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '仓储用地', 10398),
+  (397, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '文旅用地', 10399),
+  (398, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '商住用地', 10400),
+  (399, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '居住用地', 10401),
+  (400, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '文化设施', 10402),
   (401, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '企业产品', 10403),
   (402, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '疫情产品', 10404),
   (403, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '政策产品', 10405),
@@ -1443,9 +1443,9 @@ INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by
   (597, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '任务开始1天前', 10604),
   (598, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '任务开始2天前', 10605),
   (599, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '指定日期', 10606),
-  (600, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '1	按面积算', 10607),
-  (601, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '2	按单间算', 10608),
-  (602, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '3	面议', 10609),
+  (600, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '按面积算', 10607),
+  (601, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '按单间算', 10608),
+  (602, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '面议', 10609),
   (603, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '项目', 10610),
   (604, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '线索', 10611)
 ON DUPLICATE KEY UPDATE `description` = VALUES(`description`), `sort_order` = VALUES(`sort_order`), `tenant_id` = VALUES(`tenant_id`), `language_code` = VALUES(`language_code`), `entry_label` = VALUES(`entry_label`), `entry_id` = VALUES(`entry_id`), `updated_at` = NOW();
@@ -1462,10 +1462,10 @@ INSERT INTO `sys_dict_entry_i18n` (`id`, `created_at`, `updated_at`, `created_by
   (616, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '未完成', 10623),
   (617, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '已完成', 10624),
   (618, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '草稿', 10625),
-  (619, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '1	研究院', 10626),
-  (620, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '2	全国重点实验室', 10627),
-  (621, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '3	新研机构', 10628),
-  (622, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '4	其他', 10629),
+  (619, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '研究院', 10626),
+  (620, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '全国重点实验室', 10627),
+  (621, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '新研机构', 10628),
+  (622, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '其他', 10629),
   (623, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '市局项目', 10630),
   (624, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '投促公司项目', 10631),
   (625, NOW(), NOW(), 1, NULL, '', 0, 0, 'zh-CN', '外部机构项目', 10632),
