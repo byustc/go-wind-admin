@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package admin.service.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "pagination/v1/pagination.proto";
+import "region/service/v1/region.proto";
+
+// 行政区划（省/市/区县）管理服务
+service RegionService {
+  // 分页查询区域列表
+  rpc List (pagination.PagingRequest) returns (region.service.v1.ListRegionResponse) {
+    option (google.api.http) = {
+      get: "/admin/v1/regions"
+    };
+  }
+
+  // 查询子区域（懒加载树节点 / 级联选择）
+  //
+  // 注册序刻意置于 Get({id}) 之前：gen-http 先注册者优先，字面段被先注册的
+  // 参数段吸收即成 shadow，路由直接死掉（与 i_tenant.proto 同口径）。
+  rpc ListChildren (region.service.v1.ListRegionChildrenRequest) returns (region.service.v1.ListRegionChildrenResponse) {
+    option (google.api.http) = {
+      get: "/admin/v1/regions/children"
+    };
+  }
+
+  // 查询完整区域树（同上，注册序必须在 Get({id}) 之前）
+  rpc Tree (region.service.v1.TreeRegionRequest) returns (region.service.v1.TreeRegionResponse) {
+    option (google.api.http) = {
+      get: "/admin/v1/regions/tree"
+    };
+  }
+
+  // 查询区域详情
+  rpc Get (region.service.v1.GetRegionRequest) returns (region.service.v1.Region) {
+    option (google.api.http) = {
+      get: "/admin/v1/regions/{id}"
+      additional_bindings {
+        get: "/admin/v1/regions/code/{code}"
+      }
+    };
+  }
+
+  // 创建区域
+  rpc Create (region.service.v1.CreateRegionRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/admin/v1/regions"
+      body: "*"
+    };
+  }
+
+  // 更新区域
+  rpc Update (region.service.v1.UpdateRegionRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      put: "/admin/v1/regions/{id}"
+      body: "*"
+    };
+  }
+
+  // 删除区域（存在子区域时拒绝）
+  rpc Delete (region.service.v1.DeleteRegionRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/admin/v1/regions/{id}"
+    };
+  }
+}

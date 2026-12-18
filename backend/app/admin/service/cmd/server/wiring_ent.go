@@ -154,6 +154,8 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	scriptRepo := data.NewScriptRepo(ctx, entClient)
 
 	// ── register:repo ── 新模块仓储在此行后注册(make register 工具锚点,勿删)
+	// FORK-PATCH(UPSTREAM-PATCHES #6)：区域管理模块仓储（见仓库根 UPSTREAM-PATCHES.md）
+	regionRepo := data.NewRegionRepo(ctx, entClient)
 	biDashboardRepo := data.NewBiDashboardRepo(ctx, entClient)
 	biDashboardRevisionRepo := data.NewBiDashboardRevisionRepo(ctx, entClient)
 	printTemplateRepo := data.NewPrintTemplateRepo(ctx, entClient)
@@ -331,6 +333,8 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	aiContentService := service.NewAiContentService(ctx, aiProviderRepo, aiUsageLogRepo, menuRepo, roleRepo, userRepo, entClient)
 
 	// ── register:service ── 新模块服务在此行后注册(make register 工具锚点,勿删)
+	// FORK-PATCH(UPSTREAM-PATCHES #6)：区域管理模块服务
+	regionService := service.NewRegionService(ctx, regionRepo)
 	biDashboardService := service.NewBiDashboardService(ctx, biDashboardRepo, biDashboardRevisionRepo)
 	printTemplateService := service.NewPrintTemplateService(ctx, printTemplateRepo, aiProviderRepo, aiUsageLogRepo, tenantUsageRepo, scriptRuntime)
 	notificationRuleService := service.NewNotificationRuleService(ctx, notificationRuleRepo, notificationChannelRepo, notificationService)
@@ -381,6 +385,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		internalMessageService, internalMessageCategoryService, internalMessageRecipientService,
 		scriptService, scriptLogService,
 		// register:rest-arg ── 新模块服务实参在此行后追加(make register 工具锚点,勿删)
+		regionService,
 		biDashboardService,
 		workflowService,
 		leaveRequestService,

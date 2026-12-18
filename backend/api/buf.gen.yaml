@@ -37,6 +37,11 @@ managed:
     - file_option: go_package
       path: dict/service/v1
       value: go-wind-admin/api/gen/go/dict/service/v1;dictpb
+    # FORK-PATCH(UPSTREAM-PATCHES #5)：新增 region 源领域包的 go_package 覆盖；
+    # 见仓库根 UPSTREAM-PATCHES.md，merge 上游后用 `git grep -n FORK-PATCH` 定位。
+    - file_option: go_package
+      path: region/service/v1
+      value: go-wind-admin/api/gen/go/region/service/v1;regionpb
     - file_option: go_package
       path: storage/service/v1
       value: go-wind-admin/api/gen/go/storage/service/v1;storagepb

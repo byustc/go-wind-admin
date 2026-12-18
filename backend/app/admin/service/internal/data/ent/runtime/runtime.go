@@ -57,6 +57,7 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/policyevaluationlog"
 	"go-wind-admin/app/admin/service/internal/data/ent/position"
 	"go-wind-admin/app/admin/service/internal/data/ent/printtemplate"
+	"go-wind-admin/app/admin/service/internal/data/ent/region"
 	"go-wind-admin/app/admin/service/internal/data/ent/role"
 	"go-wind-admin/app/admin/service/internal/data/ent/rolefieldpermission"
 	"go-wind-admin/app/admin/service/internal/data/ent/rolemetadata"
@@ -1465,6 +1466,61 @@ func init() {
 	printtemplateDescID := printtemplateMixinFields0[0].Descriptor()
 	// printtemplate.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	printtemplate.IDValidator = printtemplateDescID.Validators[0].(func(int64) error)
+	regionMixin := schema.Region{}.Mixin()
+	regionMixinFields0 := regionMixin[0].Fields()
+	_ = regionMixinFields0
+	regionMixinFields3 := regionMixin[3].Fields()
+	_ = regionMixinFields3
+	regionMixinFields4 := regionMixin[4].Fields()
+	_ = regionMixinFields4
+	regionFields := schema.Region{}.Fields()
+	_ = regionFields
+	// regionDescIsEnabled is the schema descriptor for is_enabled field.
+	regionDescIsEnabled := regionMixinFields3[0].Descriptor()
+	// region.DefaultIsEnabled holds the default value on creation for the is_enabled field.
+	region.DefaultIsEnabled = regionDescIsEnabled.Default.(bool)
+	// regionDescSortOrder is the schema descriptor for sort_order field.
+	regionDescSortOrder := regionMixinFields4[0].Descriptor()
+	// region.DefaultSortOrder holds the default value on creation for the sort_order field.
+	region.DefaultSortOrder = regionDescSortOrder.Default.(uint32)
+	// regionDescCode is the schema descriptor for code field.
+	regionDescCode := regionFields[0].Descriptor()
+	// region.CodeValidator is a validator for the "code" field. It is called by the builders before save.
+	region.CodeValidator = func() func(string) error {
+		validators := regionDescCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(code string) error {
+			for _, fn := range fns {
+				if err := fn(code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// regionDescName is the schema descriptor for name field.
+	regionDescName := regionFields[1].Descriptor()
+	// region.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	region.NameValidator = regionDescName.Validators[0].(func(string) error)
+	// regionDescLetter is the schema descriptor for letter field.
+	regionDescLetter := regionFields[3].Descriptor()
+	// region.LetterValidator is a validator for the "letter" field. It is called by the builders before save.
+	region.LetterValidator = regionDescLetter.Validators[0].(func(string) error)
+	// regionDescSpelling is the schema descriptor for spelling field.
+	regionDescSpelling := regionFields[4].Descriptor()
+	// region.SpellingValidator is a validator for the "spelling" field. It is called by the builders before save.
+	region.SpellingValidator = regionDescSpelling.Validators[0].(func(string) error)
+	// regionDescAcronym is the schema descriptor for acronym field.
+	regionDescAcronym := regionFields[5].Descriptor()
+	// region.AcronymValidator is a validator for the "acronym" field. It is called by the builders before save.
+	region.AcronymValidator = regionDescAcronym.Validators[0].(func(string) error)
+	// regionDescID is the schema descriptor for id field.
+	regionDescID := regionMixinFields0[0].Descriptor()
+	// region.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	region.IDValidator = regionDescID.Validators[0].(func(int64) error)
 	roleMixin := schema.Role{}.Mixin()
 	role.Policy = privacy.NewPolicies(roleMixin[6], schema.Role{})
 	role.Hooks[0] = func(next ent.Mutator) ent.Mutator {

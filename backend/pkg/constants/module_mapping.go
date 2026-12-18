@@ -39,6 +39,9 @@ var ServiceTagToBusinessModule = map[string]identityV1.Module{
 	"LoginPolicyService":   identityV1.Module_SYSTEM,
 	"ConfigService":        identityV1.Module_SYSTEM,
 	"AccessKeyService":     identityV1.Module_SYSTEM,
+	// FORK-PATCH(UPSTREAM-PATCHES #8)：区域管理服务归入 SYSTEM 模块；
+	// 不登记会让 business_module 落 UNSPECIFIED，租户侧 fail-closed 拒绝。
+	"RegionService": identityV1.Module_SYSTEM,
 
 	"AiProviderService":      identityV1.Module_AI,
 	"AiConversationService":  identityV1.Module_AI,

@@ -2969,6 +2969,79 @@ var (
 			},
 		},
 	}
+	// SysRegionsColumns holds the columns for the "sys_regions" table.
+	SysRegionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
+		{Name: "created_by", Type: field.TypeInt64, Nullable: true, Comment: "创建者ID"},
+		{Name: "updated_by", Type: field.TypeInt64, Nullable: true, Comment: "更新者ID"},
+		{Name: "deleted_by", Type: field.TypeInt64, Nullable: true, Comment: "删除者ID"},
+		{Name: "is_enabled", Type: field.TypeBool, Nullable: true, Comment: "是否启用", Default: true},
+		{Name: "sort_order", Type: field.TypeUint32, Nullable: true, Comment: "排序值（越小越靠前）", Default: 0},
+		{Name: "description", Type: field.TypeString, Nullable: true, Comment: "描述"},
+		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
+		{Name: "code", Type: field.TypeString, Nullable: true, Size: 6, Comment: "行政区划代码（GB/T 2260，6 位）"},
+		{Name: "name", Type: field.TypeString, Nullable: true, Comment: "名称"},
+		{Name: "level", Type: field.TypeEnum, Nullable: true, Comment: "层级：PROVINCE 省 / CITY 市 / AREA 区县", Enums: []string{"PROVINCE", "CITY", "AREA"}},
+		{Name: "letter", Type: field.TypeString, Nullable: true, Size: 1, Comment: "名称首字母"},
+		{Name: "spelling", Type: field.TypeString, Nullable: true, Size: 64, Comment: "名称全拼"},
+		{Name: "acronym", Type: field.TypeString, Nullable: true, Size: 16, Comment: "名称首字母缩写"},
+		{Name: "parent_id", Type: field.TypeInt64, Nullable: true, Comment: "父节点ID"},
+	}
+	// SysRegionsTable holds the schema information for the "sys_regions" table.
+	SysRegionsTable = &schema.Table{
+		Name:       "sys_regions",
+		Comment:    "行政区划表（省/市/区县，平台全局参考数据）",
+		Columns:    SysRegionsColumns,
+		PrimaryKey: []*schema.Column{SysRegionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "sys_regions_sys_regions_children",
+				Columns:    []*schema.Column{SysRegionsColumns[17]},
+				RefColumns: []*schema.Column{SysRegionsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "uix_sys_regions_code",
+				Unique:  true,
+				Columns: []*schema.Column{SysRegionsColumns[11]},
+			},
+			{
+				Name:    "idx_sys_regions_parent_id",
+				Unique:  false,
+				Columns: []*schema.Column{SysRegionsColumns[17]},
+			},
+			{
+				Name:    "idx_sys_regions_level",
+				Unique:  false,
+				Columns: []*schema.Column{SysRegionsColumns[13]},
+			},
+			{
+				Name:    "idx_sys_regions_name",
+				Unique:  false,
+				Columns: []*schema.Column{SysRegionsColumns[12]},
+			},
+			{
+				Name:    "idx_sys_regions_spelling",
+				Unique:  false,
+				Columns: []*schema.Column{SysRegionsColumns[15]},
+			},
+			{
+				Name:    "idx_sys_regions_parent_sort",
+				Unique:  false,
+				Columns: []*schema.Column{SysRegionsColumns[17], SysRegionsColumns[8]},
+			},
+			{
+				Name:    "idx_sys_regions_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{SysRegionsColumns[1]},
+			},
+		},
+	}
 	// SysRolesColumns holds the columns for the "sys_roles" table.
 	SysRolesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
@@ -4269,6 +4342,7 @@ var (
 		SysPolicyEvaluationLogsTable,
 		SysPositionsTable,
 		PrintTemplatesTable,
+		SysRegionsTable,
 		SysRolesTable,
 		SysRoleFieldPermissionsTable,
 		SysRoleMetadataTable,
@@ -4564,6 +4638,12 @@ func init() {
 	}
 	PrintTemplatesTable.Annotation = &entsql.Annotation{
 		Table:     "print_templates",
+		Charset:   "utf8mb4",
+		Collation: "utf8mb4_bin",
+	}
+	SysRegionsTable.ForeignKeys[0].RefTable = SysRegionsTable
+	SysRegionsTable.Annotation = &entsql.Annotation{
+		Table:     "sys_regions",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
 	}

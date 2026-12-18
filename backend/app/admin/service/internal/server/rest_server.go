@@ -324,6 +324,8 @@ func NewRestServer(
 	scriptLogService *service.ScriptLogService,
 
 	// register:param ── 新模块服务形参在此行后注册(make register 工具锚点,勿删)
+	// FORK-PATCH(UPSTREAM-PATCHES #7)：区域管理模块服务形参（与 wiring 实参顺序一致）
+	regionService *service.RegionService,
 	biDashboardService *service.BiDashboardService,
 	workflowService *service.WorkflowService,
 	leaveRequestService *service.LeaveRequestService,
@@ -380,6 +382,9 @@ func NewRestServer(
 	adminV1.RegisterDictTypeServiceHTTPServer(srv, dictTypeService)
 	adminV1.RegisterDictEntryServiceHTTPServer(srv, dictEntryService)
 	adminV1.RegisterLanguageServiceHTTPServer(srv, languageService)
+
+	// FORK-PATCH(UPSTREAM-PATCHES #7)：区域管理路由注册
+	adminV1.RegisterRegionServiceHTTPServer(srv, regionService)
 
 	adminV1.RegisterApiServiceHTTPServer(srv, apiService)
 	adminV1.RegisterMenuServiceHTTPServer(srv, menuService)
