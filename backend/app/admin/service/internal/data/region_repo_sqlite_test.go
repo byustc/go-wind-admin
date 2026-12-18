@@ -148,6 +148,13 @@ func TestRegionRepoSqlite_Tree(t *testing.T) {
 		Code:  trans.Ptr("970000"),
 		Name:  trans.Ptr("树省"),
 		Level: regionV1.Region_PROVINCE.Enum(),
+		SortOrder: trans.Ptr(uint32(2)),
+	})
+	mustCreateRegion(t, repo, ctx, &regionV1.Region{
+		Code:      trans.Ptr("970001"),
+		Name:      trans.Ptr("树省乙"),
+		Level:     regionV1.Region_PROVINCE.Enum(),
+		SortOrder: trans.Ptr(uint32(1)),
 	})
 	province, err := repo.GetByCode(ctx, "970000")
 	require.NoError(t, err)
@@ -161,10 +168,12 @@ func TestRegionRepoSqlite_Tree(t *testing.T) {
 
 	tree, err := repo.Tree(ctx, &regionV1.TreeRegionRequest{})
 	require.NoError(t, err)
-	require.Len(t, tree.Items, 1, "应只有 1 个根节点")
-	require.Equal(t, "970000", tree.Items[0].GetCode())
-	require.Len(t, tree.Items[0].Children, 1, "省下应挂 1 个市")
-	require.Equal(t, "970100", tree.Items[0].Children[0].GetCode())
+	require.Len(t, tree.Items, 2, "应有 2 个根节点")
+	// 同级按 sort_order 定序（BuildTree 内部 map 装配顺序不稳定，repo 侧兜底排序）
+	require.Equal(t, "970001", tree.Items[0].GetCode(), "sort_order 小的应排前")
+	require.Equal(t, "970000", tree.Items[1].GetCode())
+	require.Len(t, tree.Items[1].Children, 1, "省下应挂 1 个市")
+	require.Equal(t, "970100", tree.Items[1].Children[0].GetCode())
 }
 
 // TestRegionRepoSqlite_List 验证分页列表可用（区域无租户维度，不做租户过滤）。

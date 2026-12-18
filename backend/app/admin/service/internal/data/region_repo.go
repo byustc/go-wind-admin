@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"sort"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -374,6 +375,23 @@ func (r *RegionRepo) Tree(ctx context.Context, req *regionV1.TreeRegionRequest) 
 		func(node *regionV1.Region) *int64 { return node.ParentId },
 		func(node *regionV1.Region) *[]*regionV1.Region { return &node.Children },
 	)
+	// BuildTree 内部按 map 装配，同级顺序不稳定；这里按 sort_order（再按 id）逐层定序，
+	// 保证前端树与种子里的行政顺序一致。
+	sortRegions(roots)
 
 	return &regionV1.TreeRegionResponse{Items: roots}, nil
+}
+
+// sortRegions 递归按 sort_order → id 定序。
+func sortRegions(nodes []*regionV1.Region) {
+	sort.SliceStable(nodes, func(i, j int) bool {
+		si, sj := nodes[i].GetSortOrder(), nodes[j].GetSortOrder()
+		if si != sj {
+			return si < sj
+		}
+		return nodes[i].GetId() < nodes[j].GetId()
+	})
+	for _, node := range nodes {
+		sortRegions(node.Children)
+	}
 }
