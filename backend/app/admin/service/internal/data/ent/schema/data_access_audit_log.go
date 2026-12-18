@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
@@ -109,6 +110,18 @@ func (DataAccessAuditLog) Fields() []ent.Field {
 
 		field.String("sql_text").
 			Comment("执行的SQL语句").
+			// FORK-PATCH(UPSTREAM-PATCHES #1)：见仓库根 UPSTREAM-PATCHES.md；merge 上游后用
+			// `git grep -n FORK-PATCH` 定位本处，确认上游是否已给该字段加长度/类型声明。
+			// 上游未声明长度：PostgreSQL 下无长度 String 映射为 text（不限长），
+			// 但 MySQL/MariaDB 下默认落成 varchar(255)，而审计包装器
+			// （data/audit_driver_wrapper.go collectMasked）写入的是整条脱敏 SQL，
+			// 几乎必然超 255 字符 → Error 1406 (22001) Data too long for column 'sql_text'，
+			// 审计落库全量失败、asynq 任务反复重试。显式声明大文本类型使两种方言一致。
+			// MySQL 用 mediumtext（16MB）而非 text（64KB），避免批量 SQL 再撞一次上限。
+			SchemaType(map[string]string{
+				dialect.MySQL:    "mediumtext",
+				dialect.Postgres: "text",
+			}).
 			Optional().
 			Nillable(),
 

@@ -651,7 +651,7 @@ var (
 		{Name: "data_id", Type: field.TypeString, Nullable: true, Comment: "数据主键ID"},
 		{Name: "access_type", Type: field.TypeEnum, Nullable: true, Comment: "数据访问类型", Enums: []string{"SELECT", "INSERT", "UPDATE", "DELETE", "VIEW", "BULK_READ", "EXPORT", "IMPORT", "DDL_CREATE", "DDL_ALTER", "DDL_DROP", "METADATA_READ", "SCAN", "ADMIN_OPERATION", "OTHER"}},
 		{Name: "sql_digest", Type: field.TypeString, Nullable: true, Comment: "执行的SQL语句摘要"},
-		{Name: "sql_text", Type: field.TypeString, Nullable: true, Comment: "执行的SQL语句"},
+		{Name: "sql_text", Type: field.TypeString, Nullable: true, Comment: "执行的SQL语句", SchemaType: map[string]string{"mysql": "mediumtext", "postgres": "text"}},
 		{Name: "affected_rows", Type: field.TypeUint32, Nullable: true, Comment: "影响行数"},
 		{Name: "latency_ms", Type: field.TypeUint32, Nullable: true, Comment: "延迟时间（毫秒）"},
 		{Name: "success", Type: field.TypeBool, Nullable: true, Comment: "操作结果"},
