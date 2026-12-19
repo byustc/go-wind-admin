@@ -63,6 +63,7 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/policyevaluationlog"
 	"go-wind-admin/app/admin/service/internal/data/ent/position"
 	"go-wind-admin/app/admin/service/internal/data/ent/printtemplate"
+	"go-wind-admin/app/admin/service/internal/data/ent/region"
 	"go-wind-admin/app/admin/service/internal/data/ent/role"
 	"go-wind-admin/app/admin/service/internal/data/ent/rolefieldpermission"
 	"go-wind-admin/app/admin/service/internal/data/ent/rolemetadata"
@@ -201,6 +202,8 @@ type Client struct {
 	Position *PositionClient
 	// PrintTemplate is the client for interacting with the PrintTemplate builders.
 	PrintTemplate *PrintTemplateClient
+	// Region is the client for interacting with the Region builders.
+	Region *RegionClient
 	// Role is the client for interacting with the Role builders.
 	Role *RoleClient
 	// RoleFieldPermission is the client for interacting with the RoleFieldPermission builders.
@@ -308,6 +311,7 @@ func (c *Client) init() {
 	c.PolicyEvaluationLog = NewPolicyEvaluationLogClient(c.config)
 	c.Position = NewPositionClient(c.config)
 	c.PrintTemplate = NewPrintTemplateClient(c.config)
+	c.Region = NewRegionClient(c.config)
 	c.Role = NewRoleClient(c.config)
 	c.RoleFieldPermission = NewRoleFieldPermissionClient(c.config)
 	c.RoleMetadata = NewRoleMetadataClient(c.config)
@@ -474,6 +478,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		PolicyEvaluationLog:      NewPolicyEvaluationLogClient(cfg),
 		Position:                 NewPositionClient(cfg),
 		PrintTemplate:            NewPrintTemplateClient(cfg),
+		Region:                   NewRegionClient(cfg),
 		Role:                     NewRoleClient(cfg),
 		RoleFieldPermission:      NewRoleFieldPermissionClient(cfg),
 		RoleMetadata:             NewRoleMetadataClient(cfg),
@@ -567,6 +572,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		PolicyEvaluationLog:      NewPolicyEvaluationLogClient(cfg),
 		Position:                 NewPositionClient(cfg),
 		PrintTemplate:            NewPrintTemplateClient(cfg),
+		Region:                   NewRegionClient(cfg),
 		Role:                     NewRoleClient(cfg),
 		RoleFieldPermission:      NewRoleFieldPermissionClient(cfg),
 		RoleMetadata:             NewRoleMetadataClient(cfg),
@@ -630,11 +636,11 @@ func (c *Client) Use(hooks ...Hook) {
 		c.OperationAuditLog, c.OrgUnit, c.Permission, c.PermissionApi,
 		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
 		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
-		c.PrintTemplate, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.Script, c.ScriptLog, c.SysConfig, c.Task, c.Tenant, c.User,
-		c.UserCredential, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
-		c.WorkflowDefinition, c.WorkflowDelegation, c.WorkflowInstance, c.WorkflowLog,
-		c.WorkflowTask, c.WorkflowToken,
+		c.PrintTemplate, c.Region, c.Role, c.RoleFieldPermission, c.RoleMetadata,
+		c.RoleOrgUnit, c.RolePermission, c.Script, c.ScriptLog, c.SysConfig, c.Task,
+		c.Tenant, c.User, c.UserCredential, c.UserMfaFactor, c.UserOrgUnit,
+		c.UserPosition, c.UserRole, c.WorkflowDefinition, c.WorkflowDelegation,
+		c.WorkflowInstance, c.WorkflowLog, c.WorkflowTask, c.WorkflowToken,
 	} {
 		n.Use(hooks...)
 	}
@@ -656,11 +662,11 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.OperationAuditLog, c.OrgUnit, c.Permission, c.PermissionApi,
 		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
 		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
-		c.PrintTemplate, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.Script, c.ScriptLog, c.SysConfig, c.Task, c.Tenant, c.User,
-		c.UserCredential, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
-		c.WorkflowDefinition, c.WorkflowDelegation, c.WorkflowInstance, c.WorkflowLog,
-		c.WorkflowTask, c.WorkflowToken,
+		c.PrintTemplate, c.Region, c.Role, c.RoleFieldPermission, c.RoleMetadata,
+		c.RoleOrgUnit, c.RolePermission, c.Script, c.ScriptLog, c.SysConfig, c.Task,
+		c.Tenant, c.User, c.UserCredential, c.UserMfaFactor, c.UserOrgUnit,
+		c.UserPosition, c.UserRole, c.WorkflowDefinition, c.WorkflowDelegation,
+		c.WorkflowInstance, c.WorkflowLog, c.WorkflowTask, c.WorkflowToken,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -773,6 +779,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Position.mutate(ctx, m)
 	case *PrintTemplateMutation:
 		return c.PrintTemplate.mutate(ctx, m)
+	case *RegionMutation:
+		return c.Region.mutate(ctx, m)
 	case *RoleMutation:
 		return c.Role.mutate(ctx, m)
 	case *RoleFieldPermissionMutation:
@@ -8172,6 +8180,171 @@ func (c *PrintTemplateClient) mutate(ctx context.Context, m *PrintTemplateMutati
 	}
 }
 
+// RegionClient is a client for the Region schema.
+type RegionClient struct {
+	config
+}
+
+// NewRegionClient returns a client for the Region from the given config.
+func NewRegionClient(c config) *RegionClient {
+	return &RegionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `region.Hooks(f(g(h())))`.
+func (c *RegionClient) Use(hooks ...Hook) {
+	c.hooks.Region = append(c.hooks.Region, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `region.Intercept(f(g(h())))`.
+func (c *RegionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Region = append(c.inters.Region, interceptors...)
+}
+
+// Create returns a builder for creating a Region entity.
+func (c *RegionClient) Create() *RegionCreate {
+	mutation := newRegionMutation(c.config, OpCreate)
+	return &RegionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Region entities.
+func (c *RegionClient) CreateBulk(builders ...*RegionCreate) *RegionCreateBulk {
+	return &RegionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *RegionClient) MapCreateBulk(slice any, setFunc func(*RegionCreate, int)) *RegionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &RegionCreateBulk{err: fmt.Errorf("calling to RegionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*RegionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &RegionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Region.
+func (c *RegionClient) Update() *RegionUpdate {
+	mutation := newRegionMutation(c.config, OpUpdate)
+	return &RegionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *RegionClient) UpdateOne(_m *Region) *RegionUpdateOne {
+	mutation := newRegionMutation(c.config, OpUpdateOne, withRegion(_m))
+	return &RegionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *RegionClient) UpdateOneID(id int64) *RegionUpdateOne {
+	mutation := newRegionMutation(c.config, OpUpdateOne, withRegionID(id))
+	return &RegionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Region.
+func (c *RegionClient) Delete() *RegionDelete {
+	mutation := newRegionMutation(c.config, OpDelete)
+	return &RegionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *RegionClient) DeleteOne(_m *Region) *RegionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *RegionClient) DeleteOneID(id int64) *RegionDeleteOne {
+	builder := c.Delete().Where(region.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &RegionDeleteOne{builder}
+}
+
+// Query returns a query builder for Region.
+func (c *RegionClient) Query() *RegionQuery {
+	return &RegionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeRegion},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Region entity by its id.
+func (c *RegionClient) Get(ctx context.Context, id int64) (*Region, error) {
+	return c.Query().Where(region.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *RegionClient) GetX(ctx context.Context, id int64) *Region {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryParent queries the parent edge of a Region.
+func (c *RegionClient) QueryParent(_m *Region) *RegionQuery {
+	query := (&RegionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(region.Table, region.FieldID, id),
+			sqlgraph.To(region.Table, region.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, region.ParentTable, region.ParentColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryChildren queries the children edge of a Region.
+func (c *RegionClient) QueryChildren(_m *Region) *RegionQuery {
+	query := (&RegionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(region.Table, region.FieldID, id),
+			sqlgraph.To(region.Table, region.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, region.ChildrenTable, region.ChildrenColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *RegionClient) Hooks() []Hook {
+	return c.hooks.Region
+}
+
+// Interceptors returns the client interceptors.
+func (c *RegionClient) Interceptors() []Interceptor {
+	return c.inters.Region
+}
+
+func (c *RegionClient) mutate(ctx context.Context, m *RegionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&RegionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&RegionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&RegionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&RegionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Region mutation op: %q", m.Op())
+	}
+}
+
 // RoleClient is a client for the Role schema.
 type RoleClient struct {
 	config
@@ -11273,11 +11446,11 @@ type (
 		NotificationPreference, NotificationRule, NotificationTemplate,
 		OperationAuditLog, OrgUnit, Permission, PermissionApi, PermissionAuditLog,
 		PermissionGroup, PermissionMenu, PermissionPolicy, Plan, PlanModule, PlanQuota,
-		PolicyEvaluationLog, Position, PrintTemplate, Role, RoleFieldPermission,
-		RoleMetadata, RoleOrgUnit, RolePermission, Script, ScriptLog, SysConfig, Task,
-		Tenant, User, UserCredential, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole, WorkflowDefinition, WorkflowDelegation, WorkflowInstance,
-		WorkflowLog, WorkflowTask, WorkflowToken []ent.Hook
+		PolicyEvaluationLog, Position, PrintTemplate, Region, Role,
+		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, Script,
+		ScriptLog, SysConfig, Task, Tenant, User, UserCredential, UserMfaFactor,
+		UserOrgUnit, UserPosition, UserRole, WorkflowDefinition, WorkflowDelegation,
+		WorkflowInstance, WorkflowLog, WorkflowTask, WorkflowToken []ent.Hook
 	}
 	inters struct {
 		AccessKey, AiAgentApp, AiAgentRevision, AiAgentRun, AiChunk, AiConversation,
@@ -11290,10 +11463,10 @@ type (
 		NotificationPreference, NotificationRule, NotificationTemplate,
 		OperationAuditLog, OrgUnit, Permission, PermissionApi, PermissionAuditLog,
 		PermissionGroup, PermissionMenu, PermissionPolicy, Plan, PlanModule, PlanQuota,
-		PolicyEvaluationLog, Position, PrintTemplate, Role, RoleFieldPermission,
-		RoleMetadata, RoleOrgUnit, RolePermission, Script, ScriptLog, SysConfig, Task,
-		Tenant, User, UserCredential, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole, WorkflowDefinition, WorkflowDelegation, WorkflowInstance,
-		WorkflowLog, WorkflowTask, WorkflowToken []ent.Interceptor
+		PolicyEvaluationLog, Position, PrintTemplate, Region, Role,
+		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, Script,
+		ScriptLog, SysConfig, Task, Tenant, User, UserCredential, UserMfaFactor,
+		UserOrgUnit, UserPosition, UserRole, WorkflowDefinition, WorkflowDelegation,
+		WorkflowInstance, WorkflowLog, WorkflowTask, WorkflowToken []ent.Interceptor
 	}
 )

@@ -6943,6 +6943,239 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/LoginResponse'
+    /admin/v1/regions:
+        get:
+            tags:
+                - RegionService
+            description: 分页查询区域列表
+            operationId: RegionService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListRegionResponse'
+        post:
+            tags:
+                - RegionService
+            description: 创建区域
+            operationId: RegionService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateRegionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /admin/v1/regions/children:
+        get:
+            tags:
+                - RegionService
+            description: |-
+                查询子区域（懒加载树节点 / 级联选择）
+
+                 注册序刻意置于 Get({id}) 之前：gen-http 先注册者优先，字面段被先注册的
+                 参数段吸收即成 shadow，路由直接死掉（与 i_tenant.proto 同口径）。
+            operationId: RegionService_ListChildren
+            parameters:
+                - name: parentId
+                  in: query
+                  schema:
+                    type: string
+                - name: parentCode
+                  in: query
+                  schema:
+                    type: string
+                - name: isEnabled
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListRegionChildrenResponse'
+    /admin/v1/regions/code/{code}:
+        get:
+            tags:
+                - RegionService
+            description: 查询区域详情
+            operationId: RegionService_Get
+            parameters:
+                - name: code
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: id
+                  in: query
+                  schema:
+                    type: string
+                - name: viewMask
+                  in: query
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Region'
+    /admin/v1/regions/tree:
+        get:
+            tags:
+                - RegionService
+            description: 查询完整区域树（同上，注册序必须在 Get({id}) 之前）
+            operationId: RegionService_Tree
+            parameters:
+                - name: isEnabled
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/TreeRegionResponse'
+    /admin/v1/regions/{id}:
+        get:
+            tags:
+                - RegionService
+            description: 查询区域详情
+            operationId: RegionService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: code
+                  in: query
+                  schema:
+                    type: string
+                - name: viewMask
+                  in: query
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Region'
+        put:
+            tags:
+                - RegionService
+            description: 更新区域
+            operationId: RegionService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateRegionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+        delete:
+            tags:
+                - RegionService
+            description: 删除区域（存在子区域时拒绝）
+            operationId: RegionService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /admin/v1/reset-password-by-code:
         post:
             tags:
@@ -10279,6 +10512,12 @@ components:
                 data:
                     $ref: '#/components/schemas/PrintTemplate'
             description: 创建打印模板 - 请求
+        CreateRegionRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/Region'
+            description: 创建区域 - 请求
         CreateRoleRequest:
             type: object
             properties:
@@ -10741,7 +10980,9 @@ components:
                     type: string
                 userId:
                     type: string
-                    description: "管理端重置：指定目标用户（不传=操作当前登录用户）。\r\n 仅平台管理员可指定他人，用于用户认证器丢失时的救援解绑（按 method 清空该用户全部因子）。"
+                    description: |-
+                        管理端重置：指定目标用户（不传=操作当前登录用户）。
+                         仅平台管理员可指定他人，用于用户认证器丢失时的救援解绑（按 method 清空该用户全部因子）。
             description: Disable / remove
         DistributionItem:
             type: object
@@ -12222,6 +12463,24 @@ components:
                 total:
                     type: string
             description: 查询打印模板列表 - 回应
+        ListRegionChildrenResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Region'
+            description: 查询子区域 - 回应
+        ListRegionResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Region'
+                total:
+                    type: string
+            description: 查询区域列表 - 回应
         ListRoleResponse:
             type: object
             properties:
@@ -14300,6 +14559,80 @@ components:
                     items:
                         $ref: '#/components/schemas/SlowLogEntry'
             description: Redis缓存监控信息
+        Region:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 区域ID
+                code:
+                    example: 110000
+                    type: string
+                    description: 行政区划代码（GB/T 2260，6 位），全局唯一
+                name:
+                    type: string
+                    description: 名称
+                level:
+                    enum:
+                        - LEVEL_UNSPECIFIED
+                        - PROVINCE
+                        - CITY
+                        - AREA
+                    type: string
+                    description: 层级：PROVINCE 省 / CITY 市 / AREA 区县
+                    format: enum
+                parentId:
+                    type: string
+                    description: 父区域ID，省级为空
+                letter:
+                    type: string
+                    description: 名称首字母
+                spelling:
+                    type: string
+                    description: 名称全拼
+                acronym:
+                    type: string
+                    description: 名称首字母缩写
+                isEnabled:
+                    type: boolean
+                    description: 是否启用
+                sortOrder:
+                    type: integer
+                    description: 排序顺序，值越小越靠前
+                    format: uint32
+                description:
+                    type: string
+                    description: 描述信息
+                remark:
+                    type: string
+                    description: 备注
+                children:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Region'
+                    description: 子区域（仅 Tree 返回）
+                createdBy:
+                    type: string
+                    description: 创建者用户ID
+                updatedBy:
+                    type: string
+                    description: 更新者用户ID
+                deletedBy:
+                    type: string
+                    description: 删除者用户ID
+                createdAt:
+                    type: string
+                    description: 创建时间
+                    format: date-time
+                updatedAt:
+                    type: string
+                    description: 更新时间
+                    format: date-time
+                deletedAt:
+                    type: string
+                    description: 删除时间
+                    format: date-time
+            description: 区域
         RenderNotificationTemplateRequest:
             type: object
             properties:
@@ -15333,6 +15666,14 @@ components:
                 durationMs:
                     type: string
             description: 试运行脚本 - 回应
+        TreeRegionResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Region'
+            description: 查询区域树 - 回应
         TrendPoint:
             type: object
             properties:
@@ -15784,6 +16125,22 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新打印模板 - 请求
+        UpdateRegionRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/Region'
+                updateMask:
+                    example: name,sortOrder
+                    type: string
+                    description: 要更新的字段列表
+                    format: field-mask
+                allowMissing:
+                    type: boolean
+                    description: 资源不存在时是否新增
+            description: 更新区域 - 请求
         UpdateRoleRequest:
             type: object
             properties:
@@ -16522,6 +16879,8 @@ tags:
       description: 打印模板管理服务
     - name: RedisCacheMonitorService
       description: Redis缓存监控管理服务（只读）
+    - name: RegionService
+      description: 行政区划（省/市/区县）管理服务
     - name: RoleService
       description: 角色管理服务
     - name: ScriptLogService

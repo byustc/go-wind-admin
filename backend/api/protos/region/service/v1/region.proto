@@ -1,0 +1,214 @@
+syntax = "proto3";
+
+package region.service.v1;
+
+import "gnostic/openapi/v3/annotations.proto";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/field_mask.proto";
+
+import "pagination/v1/pagination.proto";
+
+// 行政区划（省/市/区县）管理服务
+service RegionService {
+  // 分页查询区域列表
+  rpc List (pagination.PagingRequest) returns (ListRegionResponse) {}
+
+  // 统计区域数量
+  rpc Count (pagination.PagingRequest) returns (CountRegionResponse) {}
+
+  // 查询区域详情
+  rpc Get (GetRegionRequest) returns (Region) {}
+
+  // 创建区域
+  rpc Create (CreateRegionRequest) returns (google.protobuf.Empty) {}
+
+  // 更新区域
+  rpc Update (UpdateRegionRequest) returns (google.protobuf.Empty) {}
+
+  // 删除区域（存在子区域时拒绝）
+  rpc Delete (DeleteRegionRequest) returns (google.protobuf.Empty) {}
+
+  // 查询子区域（懒加载树节点 / 级联选择）
+  rpc ListChildren (ListRegionChildrenRequest) returns (ListRegionChildrenResponse) {}
+
+  // 查询完整区域树
+  rpc Tree (TreeRegionRequest) returns (TreeRegionResponse) {}
+}
+
+// 区域
+message Region {
+  // 层级
+  enum Level {
+    LEVEL_UNSPECIFIED = 0; // 未指定
+    PROVINCE = 1;          // 省 / 直辖市 / 自治区 / 特别行政区
+    CITY = 2;              // 市 / 自治州 / 市辖区
+    AREA = 3;              // 区县 / 县级市
+  }
+
+  optional int64 id = 1 [
+    json_name = "id",
+    (gnostic.openapi.v3.property) = {description: "区域ID"}
+  ]; // 区域ID
+
+  optional string code = 2 [
+    json_name = "code",
+    (gnostic.openapi.v3.property) = {
+      description: "行政区划代码（GB/T 2260，6 位），全局唯一",
+      example: {yaml: "110000"}
+    }
+  ]; // 行政区划代码
+
+  optional string name = 3 [
+    json_name = "name",
+    (gnostic.openapi.v3.property) = {description: "名称"}
+  ]; // 名称
+
+  optional Level level = 4 [
+    json_name = "level",
+    (gnostic.openapi.v3.property) = {description: "层级：PROVINCE 省 / CITY 市 / AREA 区县"}
+  ]; // 层级
+
+  optional int64 parent_id = 5 [
+    json_name = "parentId",
+    (gnostic.openapi.v3.property) = {description: "父区域ID，省级为空"}
+  ]; // 父区域ID
+
+  optional string letter = 6 [
+    json_name = "letter",
+    (gnostic.openapi.v3.property) = {description: "名称首字母"}
+  ]; // 名称首字母
+
+  optional string spelling = 7 [
+    json_name = "spelling",
+    (gnostic.openapi.v3.property) = {description: "名称全拼"}
+  ]; // 名称全拼
+
+  optional string acronym = 8 [
+    json_name = "acronym",
+    (gnostic.openapi.v3.property) = {description: "名称首字母缩写"}
+  ]; // 名称首字母缩写
+
+  optional bool is_enabled = 9 [
+    json_name = "isEnabled",
+    (gnostic.openapi.v3.property) = {description: "是否启用"}
+  ]; // 是否启用
+
+  optional uint32 sort_order = 10 [
+    json_name = "sortOrder",
+    (gnostic.openapi.v3.property) = {description: "排序顺序，值越小越靠前"}
+  ]; // 排序顺序
+
+  optional string description = 20 [
+    json_name = "description",
+    (gnostic.openapi.v3.property) = {description: "描述信息"}
+  ]; // 描述信息
+
+  optional string remark = 21 [
+    json_name = "remark",
+    (gnostic.openapi.v3.property) = {description: "备注"}
+  ]; // 备注
+
+  repeated Region children = 30 [
+    json_name = "children",
+    (gnostic.openapi.v3.property) = {description: "子区域（仅 Tree 返回）"}
+  ]; // 子区域
+
+  optional int64 created_by = 100 [json_name = "createdBy", (gnostic.openapi.v3.property) = {description: "创建者用户ID"}]; // 创建者用户ID
+  optional int64 updated_by = 101 [json_name = "updatedBy", (gnostic.openapi.v3.property) = {description: "更新者用户ID"}]; // 更新者用户ID
+  optional int64 deleted_by = 102 [json_name = "deletedBy", (gnostic.openapi.v3.property) = {description: "删除者用户ID"}]; // 删除者用户ID
+
+  optional google.protobuf.Timestamp created_at = 200 [json_name = "createdAt", (gnostic.openapi.v3.property) = {description: "创建时间"}];// 创建时间
+  optional google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt", (gnostic.openapi.v3.property) = {description: "更新时间"}];// 更新时间
+  optional google.protobuf.Timestamp deleted_at = 202 [json_name = "deletedAt", (gnostic.openapi.v3.property) = {description: "删除时间"}];// 删除时间
+}
+
+// 查询区域列表 - 回应
+message ListRegionResponse {
+  repeated Region items = 1;
+  int64 total = 2;
+}
+
+// 查询区域详情 - 请求
+message GetRegionRequest {
+  oneof query_by {
+    int64 id = 1;
+    string code = 2;
+  }
+
+  optional google.protobuf.FieldMask view_mask = 100 [
+    json_name = "viewMask",
+    (gnostic.openapi.v3.property) = {description: "视图字段过滤器，用于控制返回的字段"}
+  ]; // 视图字段过滤器
+}
+
+// 创建区域 - 请求
+message CreateRegionRequest {
+  Region data = 1;
+}
+
+// 更新区域 - 请求
+message UpdateRegionRequest {
+  int64 id = 1;
+
+  Region data = 2;
+
+  google.protobuf.FieldMask update_mask = 3 [
+    json_name = "updateMask",
+    (gnostic.openapi.v3.property) = {
+      description: "要更新的字段列表",
+      example: {yaml: "name,sortOrder"}
+    }
+  ]; // 要更新的字段列表
+
+  optional bool allow_missing = 4 [
+    json_name = "allowMissing",
+    (gnostic.openapi.v3.property) = {description: "资源不存在时是否新增"}
+  ]; // 资源不存在时是否新增
+}
+
+// 删除区域 - 请求
+message DeleteRegionRequest {
+  int64 id = 1;
+}
+
+// 查询子区域 - 请求
+message ListRegionChildrenRequest {
+  optional int64 parent_id = 1 [
+    json_name = "parentId",
+    (gnostic.openapi.v3.property) = {description: "父区域ID；与 parentCode 二选一，均不传则返回省级"}
+  ]; // 父区域ID
+
+  optional string parent_code = 2 [
+    json_name = "parentCode",
+    (gnostic.openapi.v3.property) = {description: "父区域代码；与 parentId 二选一"}
+  ]; // 父区域代码
+
+  optional bool is_enabled = 3 [
+    json_name = "isEnabled",
+    (gnostic.openapi.v3.property) = {description: "仅返回启用项（不传则不过滤）"}
+  ]; // 仅返回启用项
+}
+
+// 查询子区域 - 回应
+message ListRegionChildrenResponse {
+  repeated Region items = 1;
+}
+
+// 查询区域树 - 请求
+message TreeRegionRequest {
+  optional bool is_enabled = 1 [
+    json_name = "isEnabled",
+    (gnostic.openapi.v3.property) = {description: "仅返回启用项（不传则不过滤）"}
+  ]; // 仅返回启用项
+}
+
+// 查询区域树 - 回应
+message TreeRegionResponse {
+  repeated Region items = 1;
+}
+
+message CountRegionResponse {
+  int64 count = 1;
+}

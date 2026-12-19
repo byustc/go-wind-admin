@@ -162,6 +162,9 @@ type Position func(*sql.Selector)
 // PrintTemplate is the predicate function for printtemplate builders.
 type PrintTemplate func(*sql.Selector)
 
+// Region is the predicate function for region builders.
+type Region func(*sql.Selector)
+
 // Role is the predicate function for role builders.
 type Role func(*sql.Selector)
 

@@ -32,6 +32,7 @@
   - react 端为官方推荐的"长期跟上游同步"首选端（新模块最先在 react 落地）
 - 🟡 **受控修改区**（改了必须登记到 `UPSTREAM-PATCHES.md`）
   - `cmd/server/wiring_ent.go`、各 `configs/*.yaml`、已有 `.proto`、Ent schema
+  - 本 fork 本机联调配置放被 gitignore 的 `backend/app/admin/configs/`（MariaDB `gwc` + 本机 Redis）；受跟踪的 `backend/app/admin/service/configs/` 保持上游默认，不提交本机 DSN
   - 原则：优先"新增文件 + 独立 wire set / 配置覆盖"，而非原地修改
   - 定制上游演示页：先**复制到自己的命名空间再改**，保留上游页可被干净覆盖（§7.2）
 - 🔴 **禁止手改区**（生成产物，改了必被覆盖）

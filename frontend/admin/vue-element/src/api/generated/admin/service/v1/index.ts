@@ -10524,6 +10524,333 @@ export type redis_cacheservicev1_SlowLogEntry = {
   id: string | undefined;
 };
 
+// 行政区划（省/市/区县）管理服务
+export interface RegionService {
+  // 分页查询区域列表
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<regionservicev1_ListRegionResponse>;
+  // 查询子区域（懒加载树节点 / 级联选择）
+  //
+  // 注册序刻意置于 Get({id}) 之前：gen-http 先注册者优先，字面段被先注册的
+  // 参数段吸收即成 shadow，路由直接死掉（与 i_tenant.proto 同口径）。
+  ListChildren(
+    request: regionservicev1_ListRegionChildrenRequest,
+  ): Promise<regionservicev1_ListRegionChildrenResponse>;
+  // 查询完整区域树（同上，注册序必须在 Get({id}) 之前）
+  Tree(
+    request: regionservicev1_TreeRegionRequest,
+  ): Promise<regionservicev1_TreeRegionResponse>;
+  // 查询区域详情
+  Get(
+    request: regionservicev1_GetRegionRequest,
+  ): Promise<regionservicev1_Region>;
+  /** Alternate HTTP binding #1 of Get: GET /admin/v1/regions/code/{code} */
+  GetAlt1(
+    request: regionservicev1_GetRegionRequest,
+  ): Promise<regionservicev1_Region>;
+  // 创建区域
+  Create(
+    request: regionservicev1_CreateRegionRequest,
+  ): Promise<wellKnownEmpty>;
+  // 更新区域
+  Update(
+    request: regionservicev1_UpdateRegionRequest,
+  ): Promise<wellKnownEmpty>;
+  // 删除区域（存在子区域时拒绝）
+  Delete(
+    request: regionservicev1_DeleteRegionRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createRegionServiceClient(
+  transport: ClientTransport,
+): RegionService {
+  return {
+    List(request) {
+      const path = `/admin/v1/regions`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'RegionService',
+        method: 'List',
+      }) as Promise<regionservicev1_ListRegionResponse>;
+    },
+    ListChildren(request) {
+      const path = `/admin/v1/regions/children`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.parentId) {
+        queryParams.push(
+          `parentId=${encodeURIComponent(request.parentId.toString())}`,
+        );
+      }
+      if (request.parentCode) {
+        queryParams.push(
+          `parentCode=${encodeURIComponent(request.parentCode.toString())}`,
+        );
+      }
+      if (request.isEnabled) {
+        queryParams.push(
+          `isEnabled=${encodeURIComponent(request.isEnabled.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'RegionService',
+        method: 'ListChildren',
+      }) as Promise<regionservicev1_ListRegionChildrenResponse>;
+    },
+    Tree(request) {
+      const path = `/admin/v1/regions/tree`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.isEnabled) {
+        queryParams.push(
+          `isEnabled=${encodeURIComponent(request.isEnabled.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'RegionService',
+        method: 'Tree',
+      }) as Promise<regionservicev1_TreeRegionResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/admin/v1/regions/${request.id}`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.code) {
+        queryParams.push(
+          `code=${encodeURIComponent(request.code.toString())}`,
+        );
+      }
+      if (request.viewMask) {
+        queryParams.push(
+          `viewMask=${encodeURIComponent(request.viewMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'RegionService',
+        method: 'Get',
+      }) as Promise<regionservicev1_Region>;
+    },
+
+    // Alternate HTTP binding #1 of Get: GET /admin/v1/regions/code/{code}
+    GetAlt1(request) {
+      if (request.code === undefined || request.code === null) {
+        throw new Error('missing required field request.code');
+      }
+      const path = `/admin/v1/regions/code/${request.code}`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.id) {
+        queryParams.push(
+          `id=${encodeURIComponent(request.id.toString())}`,
+        );
+      }
+      if (request.viewMask) {
+        queryParams.push(
+          `viewMask=${encodeURIComponent(request.viewMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'RegionService',
+        method: 'Get',
+      }) as Promise<regionservicev1_Region>;
+    },
+    Create(request) {
+      const path = `/admin/v1/regions`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'RegionService',
+        method: 'Create',
+      }) as Promise<wellKnownEmpty>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/admin/v1/regions/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'RegionService',
+        method: 'Update',
+      }) as Promise<wellKnownEmpty>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/admin/v1/regions/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'DELETE', body, {
+        service: 'RegionService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+// 查询区域列表 - 回应
+export type regionservicev1_ListRegionResponse = {
+  items: regionservicev1_Region[] | undefined;
+  total: string | undefined;
+};
+
+// 区域
+export type regionservicev1_Region = {
+  acronym?: string;
+  children: regionservicev1_Region[] | undefined;
+  code?: string;
+  createdAt?: wellKnownTimestamp;
+  createdBy?: string;
+  deletedAt?: wellKnownTimestamp;
+  deletedBy?: string;
+  description?: string;
+  id?: string;
+  isEnabled?: boolean;
+  letter?: string;
+  level?: regionservicev1_Region_Level;
+  name?: string;
+  parentId?: string;
+  remark?: string;
+  sortOrder?: number;
+  spelling?: string;
+  updatedAt?: wellKnownTimestamp;
+  updatedBy?: string;
+};
+
+// 层级
+export type regionservicev1_Region_Level =
+  | 'AREA'
+  | 'CITY'
+  | 'LEVEL_UNSPECIFIED'
+  | 'PROVINCE';
+// 查询子区域 - 请求
+export type regionservicev1_ListRegionChildrenRequest = {
+  isEnabled?: boolean;
+  parentCode?: string;
+  parentId?: string;
+};
+
+// 查询子区域 - 回应
+export type regionservicev1_ListRegionChildrenResponse = {
+  items: regionservicev1_Region[] | undefined;
+};
+
+// 查询区域树 - 请求
+export type regionservicev1_TreeRegionRequest = {
+  isEnabled?: boolean;
+};
+
+// 查询区域树 - 回应
+export type regionservicev1_TreeRegionResponse = {
+  items: regionservicev1_Region[] | undefined;
+};
+
+// 查询区域详情 - 请求
+export type regionservicev1_GetRegionRequest = {
+  code?: string;
+  id?: string;
+  viewMask?: wellKnownFieldMask;
+};
+
+// 创建区域 - 请求
+export type regionservicev1_CreateRegionRequest = {
+  data: regionservicev1_Region | undefined;
+};
+
+// 更新区域 - 请求
+export type regionservicev1_UpdateRegionRequest = {
+  allowMissing?: boolean;
+  data: regionservicev1_Region | undefined;
+  id: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+// 删除区域 - 请求
+export type regionservicev1_DeleteRegionRequest = {
+  id: string | undefined;
+};
+
 // 角色管理服务
 export interface RoleService {
   // 查询角色列表
@@ -13459,6 +13786,7 @@ export class ApiClient {
   private _positionService?: PositionService;
   private _printTemplateService?: PrintTemplateService;
   private _redisCacheMonitorService?: RedisCacheMonitorService;
+  private _regionService?: RegionService;
   private _roleService?: RoleService;
   private _scriptLogService?: ScriptLogService;
   private _scriptService?: ScriptService;
@@ -13677,6 +14005,10 @@ export class ApiClient {
 
   get redisCacheMonitorService(): RedisCacheMonitorService {
     return this._redisCacheMonitorService ??= createRedisCacheMonitorServiceClient(this._transport);
+  }
+
+  get regionService(): RegionService {
+    return this._regionService ??= createRegionServiceClient(this._transport);
   }
 
   get roleService(): RoleService {

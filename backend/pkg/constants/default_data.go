@@ -114,6 +114,9 @@ var TenantManagerDeniedApiPrefixes = []string{
 	"/admin/v1/notification-templates",      // 通知模板
 	"/admin/v1/notification-deliveries",     // 投递台账
 	"/admin/v1/dict",                        // 字典管理
+	// FORK-PATCH(UPSTREAM-PATCHES #9)：区域管理为平台专属端点（写操作另有
+	// service 层 requirePlatformAdmin 闸门），租户管理员模板不可见。
+	"/admin/v1/regions",                     // 区域管理
 	"/admin/v1/login-policies",              // 登录策略
 	"/admin/v1/configs",                     // 系统参数
 	"/admin/v1/access-keys",                 // AK/SK

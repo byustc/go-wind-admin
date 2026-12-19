@@ -147,6 +147,19 @@ export const systemRoutes: AppRouteObject[] = [
           order: 12,
         },
       },
+      {
+        // FORK-PATCH(UPSTREAM-PATCHES #10)：区域管理子路由（平台管理员专属；
+        // 菜单经「菜单同步」MERGE 推送，无需改后端 DefaultMenus）
+        name: 'region',
+        path: 'region', // 相对路径，最终为 /system/region
+        element: createLazyRoute(() => import('@/pages/app/system/region')),
+        meta: {
+          title: 'routes:region',
+          icon: 'lucide:map-pin',
+          order: 13,
+          authority: ['sys:platform_admin'],
+        },
+      },
     ],
   },
 ];

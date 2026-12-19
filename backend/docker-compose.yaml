@@ -3,51 +3,54 @@ networks:
     driver: bridge
 
 services:
-  postgres:
-    image: docker.io/bitnami/postgresql:latest
+  # FORK-PATCH(UPSTREAM-PATCHES #3)：本 fork 生产/开发依赖由 PostgreSQL 改为 MySQL(MariaDB)。
+  # 上游 postgres 块整块注释保留，便于回退；admin-service.depends_on 已同步指向 mysql。
+  # 注意：本地开发只起 docker-compose.libs.yaml；本文件是整套编排（含 admin-service）。
+  # postgres:
+  #   image: docker.io/bitnami/postgresql:latest
+  #   restart: always
+  #   ports:
+  #     - "5432:5432"
+  #   networks:
+  #     - app-tier
+  #   environment:
+  #     - POSTGRES_USER=postgres
+  #     - POSTGRES_PASSWORD=*Abcd123456
+  #     - POSTGRES_DB=gwa
+  #   ulimits:
+  #     nofile:
+  #       soft: 65535
+  #       hard: 65535
+
+  # 不设 container_name：本机已存在一个与本项目无关的独立 mysql 容器，
+  # 固定名会与之冲突；用默认名（backend-mysql-1）可与 docker-compose.libs.yaml 保持一致。
+  mysql:
+    image: docker.io/mariadb:latest
+    hostname: mysql
     restart: always
     ports:
-      - "5432:5432"
+      - "3306:3306"
     networks:
       - app-tier
     environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=*Abcd123456
-      - POSTGRES_DB=gwa
+      - MARIADB_ROOT_PASSWORD=*Abcd123456
+      - MARIADB_USER=admin
+      - MARIADB_PASSWORD=*Abcd123456
+      - MARIADB_DATABASE=gwc
+      - TZ=Asia/Shanghai
+    command:
+      - --max-connections=5000
+      - --max-allowed-packet=64M
+      - --wait-timeout=600
+      - --interactive-timeout=600
+      - --net-read-timeout=120
+      - --net-write-timeout=120
+      - --skip-name-resolve
+      - --back-log=2048
     ulimits:
       nofile:
         soft: 65535
         hard: 65535
-
-  #  mysql:
-  #    image: docker.io/mariadb:latest
-  #    container_name: mysql
-  #    hostname: mysql
-  #    restart: always
-  #    ports:
-  #      - "3306:3306"
-  #    networks:
-  #      - app-tier
-  #    environment:
-  #      - MARIADB_ROOT_PASSWORD=*Abcd123456
-  #      - MARIADB_USER=admin
-  #      - MARIADB_PASSWORD=*Abcd123456
-  #      - MARIADB_DATABASE=gwc
-  #      - ALLOW_EMPTY_PASSWORD=yes
-  #      - TZ=Asia/Shanghai
-  #    command:
-  #      --max_connections=5000
-  #      --max_allowed_packet=64M
-  #      --wait_timeout=600
-  #      --interactive_timeout=600
-  #      --net_read_timeout=120
-  #      --net_write_timeout=120
-  #      --skip-name-resolve
-  #      --back_log=2048
-  #    ulimits:
-  #      nofile:
-  #        soft: 65535
-  #        hard: 65535
 
   redis:
     image: docker.io/bitnami/redis:latest
@@ -109,7 +112,7 @@ services:
       - "7788:7788"
       - "7789:7789"
     depends_on:
-      - postgres
+      - mysql
       - redis
       - minio
     environment:
