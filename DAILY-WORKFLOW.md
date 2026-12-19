@@ -4,6 +4,15 @@
 > 完整纪律见 [CONTRIBUTING-FORK.md](./CONTRIBUTING-FORK.md)，上游官方约定见
 > [`docs/adopt-one-frontend.md` §7](./docs/adopt-one-frontend.md)。
 
+## 场景零：开工前先了解项目现状
+
+- **选型与端口**：后端 HTTP `:7788`、SSE `:7789`；前端只维护 **react**（dev `:15888`：`cd frontend/admin/react && npm run dev`），vue-element / vue-vben 目录保留但本 fork 不改。
+- **依赖服务（本 fork 用 MariaDB，不是上游文档的 PostgreSQL）**：`cd backend && docker compose -f docker-compose.libs.yaml up -d` 起 mysql（MariaDB，`3306`，库 `gwc`，用户 `admin`）、redis（`6379`）、minio/SeaweedFS（`9000`/`9333`）。
+- **本机后端配置**：联调配置在 `backend/app/admin/configs/`（已 gitignore，`data.yaml` 指向 `mysql ... 127.0.0.1:3306/gwc`，redis 为 `127.0.0.1:6379`）；仓库跟踪的 `backend/app/admin/service/configs/` 仍是上游默认值（postgres 容器名），不要把本机 DSN 提交进去。注意 `gow run admin` 会显式传 `-c app/admin/service/configs`，若启动后连不上本机 MariaDB，先核对实际加载的配置目录。
+- **默认账号**：`admin / Abcd@1234`（全新播种）；验证码答案可在 Redis 读 `gowind:captcha:<captchaId>`。
+- **已有业务模块样板**：`region` 区域管理（平台全局参考数据、无 `tenant_id`、单表自引用树、平台专属端点、菜单/接口同步 + 种子 SQL）——新增业务模块可对照其 proto / repo / service / react 页面 / `FORK-PATCH` 登记点。
+- **动工前必读对应文档**：新增整个模块 → `docs/crud_module_guide/` + `docs/ai_collaboration.md`；已有资源加字段 → `docs/field_change_guide.md`；业务表按部门/人员隔离 → `docs/data_scope_design.md` §9；租户/菜单/接口同步 → `docs/tenant_isolation.md` 与根 `AGENTS.md` 铁律；关闭守卫/查询规范等见 `AGENTS.md` 文档索引。
+
 ## 场景一：开始写一个新业务
 
 ```bash
